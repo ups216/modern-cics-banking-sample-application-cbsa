@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: banking
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api-gateway
+  template:
+    metadata:
+      labels:
+        app: api-gateway
+    spec:
+      containers:
+        - name: api-gateway
+          image: banking/api-gateway:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: ACCOUNT_HOST
+              value: "account-service"
+            - name: ACCOUNT_PORT
+              value: "8081"
+            - name: CUSTOMER_HOST
+              value: "customer-service"
+            - name: CUSTOMER_PORT
+              value: "8082"
+            - name: TXN_HOST
+              value: "transaction-service"
+            - name: TXN_PORT
+              value: "8083"
+            - name: BATCH_HOST
+              value: "batch-service"
+            - name: BATCH_PORT
+              value: "8084"
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5

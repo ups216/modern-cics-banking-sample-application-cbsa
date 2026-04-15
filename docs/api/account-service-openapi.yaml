@@ -1,0 +1,76 @@
+openapi: 3.0.3
+info:
+  title: Account Service API
+  version: 1.0.0
+  description: Account management microservice API
+paths:
+  /api/v1/accounts:
+    get:
+      summary: List all accounts
+      responses:
+        '200':
+          description: List of accounts
+    post:
+      summary: Create account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountCreateRequest'
+      responses:
+        '200':
+          description: Account created
+  /api/v1/accounts/{sortcode}/{number}:
+    get:
+      summary: Get account by key
+      parameters:
+        - name: sortcode
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: number
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Account details
+        '404':
+          description: Account not found
+    put:
+      summary: Update account
+      responses:
+        '200':
+          description: Account updated
+    delete:
+      summary: Delete account
+      responses:
+        '200':
+          description: Account deleted
+components:
+  schemas:
+    AccountCreateRequest:
+      type: object
+      required:
+        - sortcode
+        - accountNumber
+        - customerNumber
+        - accountType
+      properties:
+        sortcode:
+          type: string
+          pattern: '^\d{6}$'
+        accountNumber:
+          type: string
+          pattern: '^\d{8}$'
+        customerNumber:
+          type: string
+        accountType:
+          type: string
+        interestRate:
+          type: number
+        overdraftLimit:
+          type: number

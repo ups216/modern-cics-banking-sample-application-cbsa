@@ -1,0 +1,119 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: banking
+      POSTGRES_PASSWORD: banking123
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U banking"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  account-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/account-service.Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      PORT: 8081
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: banking_account
+      DB_USER: banking
+      DB_PASSWORD: banking123
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  customer-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/customer-service.Dockerfile
+    ports:
+      - "8082:8082"
+    environment:
+      PORT: 8082
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: banking_customer
+      DB_USER: banking
+      DB_PASSWORD: banking123
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  transaction-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/transaction-service.Dockerfile
+    ports:
+      - "8083:8083"
+    environment:
+      PORT: 8083
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: banking_transaction
+      DB_USER: banking
+      DB_PASSWORD: banking123
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  batch-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/batch-service.Dockerfile
+    ports:
+      - "8084:8084"
+    environment:
+      PORT: 8084
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: banking_account
+      DB_USER: banking
+      DB_PASSWORD: banking123
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/api-gateway.Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+      ACCOUNT_HOST: account-service
+      ACCOUNT_PORT: 8081
+      CUSTOMER_HOST: customer-service
+      CUSTOMER_PORT: 8082
+      TXN_HOST: transaction-service
+      TXN_PORT: 8083
+      BATCH_HOST: batch-service
+      BATCH_PORT: 8084
+    depends_on:
+      - account-service
+      - customer-service
+      - transaction-service
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../infrastructure/docker/frontend.Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - api-gateway
+
+volumes:
+  pgdata:

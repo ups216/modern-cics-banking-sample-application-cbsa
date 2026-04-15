@@ -1,0 +1,30 @@
+openapi: 3.0.3
+info:
+  title: Transaction Service API
+  version: 1.0.0
+  description: Transaction processing microservice API
+paths:
+  /api/v1/transactions:
+    get:
+      summary: List transactions
+      responses:
+        '200':
+          description: List of transactions
+  /api/v1/transactions/{sortcode}/{number}:
+    get:
+      summary: Get transaction by key
+      responses:
+        '200':
+          description: Transaction details
+  /api/v1/transactions/debit-credit:
+    post:
+      summary: Debit or credit an account
+      responses:
+        '200':
+          description: Transaction processed
+  /api/v1/transactions/transfer:
+    post:
+      summary: Transfer between accounts
+      responses:
+        '200':
+          description: Transfer processed

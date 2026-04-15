@@ -1,0 +1,39 @@
+openapi: 3.0.3
+info:
+  title: Customer Service API
+  version: 1.0.0
+  description: Customer management microservice API
+paths:
+  /api/v1/customers:
+    get:
+      summary: List all customers
+      responses:
+        '200':
+          description: List of customers
+    post:
+      summary: Create customer
+      responses:
+        '200':
+          description: Customer created
+  /api/v1/customers/{sortcode}/{number}:
+    get:
+      summary: Get customer by key
+      responses:
+        '200':
+          description: Customer details
+    put:
+      summary: Update customer
+      responses:
+        '200':
+          description: Customer updated
+    delete:
+      summary: Delete customer
+      responses:
+        '200':
+          description: Customer deleted
+  /api/v1/customers/{sortcode}/{number}/credit-score:
+    post:
+      summary: Calculate credit score
+      responses:
+        '200':
+          description: Credit score calculated

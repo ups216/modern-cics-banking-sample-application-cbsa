@@ -1,8 +1,61 @@
-# Modern Banking
+# Modern Banking — Mainframe Modernization Demo
 
-Cloud-native microservices architecture replacing the CICS Banking Sample Application (CBSA) from IBM Mainframe to x86 Linux.
+> This project is a **mainframe modernization demonstration** that transforms the IBM CICS Banking Sample Application (CBSA) from a traditional mainframe architecture (z/OS, CICS, COBOL, Db2, VSAM) to a cloud-native microservices architecture on x86 Linux.
+
+## Original Project
+
+This project is the modernized version of the **CICS Banking Sample Application (CBSA)**:
+
+- **Original Source**: [github.com/IBM/cics-banking-sample-application-cbsa](https://github.com/IBM/cics-banking-sample-application-cbsa)
+- **Modernized Repository**: [github.com/ups216/modern-cics-banking-sample-application-cbsa](https://github.com/ups216/modern-cics-banking-sample-application-cbsa)
+
+The original CBSA is an IBM sample application demonstrating CICS Transaction Server capabilities on z/OS, featuring COBOL business programs, BMS 3270 terminal maps, JAX-RS REST APIs, Db2/VSAM data access, and JCL batch processing.
+
+## Modernization Overview
+
+| Aspect | Before (Mainframe) | After (Modern) |
+|--------|-------------------|----------------|
+| **Runtime** | CICS Transaction Server on z/OS | Spring Boot 3.x on x86 Linux |
+| **Business Logic** | 29 COBOL Programs | Java 17 / Spring Services |
+| **Data Structures** | 37 COBOL Copybooks | JPA Entities / DTOs |
+| **UI** | 9 BMS Mapsets (3270 Terminal) | React + TypeScript + Ant Design SPA |
+| **Database** | Db2 + VSAM KSDS | PostgreSQL |
+| **Batch** | 102 JCL Scripts | Spring Batch + GitHub Actions |
+| **Integration** | z/OS Connect EE | Spring Cloud Gateway |
+| **Deployment** | z/OS LPAR | Docker / Kubernetes |
+
+## Key Planning Documents
+
+| Document | Description |
+|----------|-------------|
+| [Overall Planning](.asdm/workspace/planning/01-overall-planning.md) | End-to-end migration plan: scope, original architecture analysis, technology replacement matrix, 5-phase migration steps, COBOL→Java mapping, BMS→React mapping, data migration strategy |
+| [Target Architecture](.asdm/workspace/planning/02-target-architecture.md) | Detailed target architecture: service catalog, database schema design, API contracts, port mapping, Maven structure, placeholder code specs, naming conventions, scaffolding checklist |
 
 ## Architecture
+
+```
+                    ┌──────────────┐
+                    │  React SPA   │
+                    │  :3000       │
+                    └──────┬───────┘
+                           │ /api/v1/*
+                    ┌──────▼───────┐
+                    │ API Gateway  │
+                    │ Spring Cloud │
+                    │ :8080        │
+                    └──────┬───────┘
+              ┌────────────┼────────────┐
+      ┌───────▼──────┐ ┌──▼────────┐ ┌──▼────────────┐
+      │ Account Svc  │ │ Customer  │ │ Transaction   │
+      │ :8081        │ │ Service   │ │ Service       │
+      │              │ │ :8082     │ │ :8083         │
+      └───────┬──────┘ └──┬────────┘ └──┬────────────┘
+              │           │              │
+      ┌───────▼──────┐ ┌──▼────────┐ ┌──▼────────────┐
+      │ bank_account │ │ bank_     │ │ bank_proctran │
+      │ bank_control │ │ customer  │ │               │
+      └──────────────┘ └───────────┘ └───────────────┘
+```
 
 - **API Gateway** (Spring Cloud Gateway) — :8080
 - **Account Service** (Spring Boot) — :8081
@@ -65,6 +118,34 @@ cd frontend && npm run dev
 | Customer | `/api/v1/customers` | 8082 |
 | Transaction | `/api/v1/transactions` | 8083 |
 | Batch | `/api/v1/batch` | 8084 |
+
+## Legacy-to-Modern Mapping
+
+### COBOL Programs → Microservice Methods
+
+| COBOL Program | Service | REST Endpoint |
+|---------------|---------|---------------|
+| CREACC | account-service | `POST /api/v1/accounts` |
+| INQACC | account-service | `GET /api/v1/accounts/{sortcode}/{number}` |
+| UPDACC | account-service | `PUT /api/v1/accounts/{sortcode}/{number}` |
+| DELACC | account-service | `DELETE /api/v1/accounts/{sortcode}/{number}` |
+| CRECUST | customer-service | `POST /api/v1/customers` |
+| INQCUST | customer-service | `GET /api/v1/customers/{sortcode}/{number}` |
+| XFRFUN | transaction-service | `POST /api/v1/transactions/transfer` |
+| DBCRFUN | transaction-service | `POST /api/v1/transactions/debit-credit` |
+
+### BMS Mapsets → React Pages
+
+| BMS Map | React Page | Route |
+|---------|-----------|-------|
+| BNK1MAI (Main Menu) | HomePage | `/` |
+| BNK1CAM (Create Account) | CreateAccountPage | `/accounts/create` |
+| BNK1CCM (Create Customer) | CreateCustomerPage | `/customers/create` |
+| BNK1TFM (Transfer Funds) | TransferPage | `/transactions/transfer` |
+| BNK1DAM (Delete Account) | DeleteAccountPage | `/accounts/delete` |
+| BNK1DCM (Delete Customer) | DeleteCustomerPage | `/customers/delete` |
+| BNK1UAM (Update Account) | UpdateAccountPage | `/accounts/update` |
+| BNK1ACC (Account Menu) | AccountMenuPage | `/accounts` |
 
 ## Documentation
 
